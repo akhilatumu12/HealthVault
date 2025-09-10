@@ -1,0 +1,140 @@
+{% extends "layout.html" %}
+
+{% block title %}Prescriptions - HealthVault{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2><i class="fas fa-pills"></i> Prescriptions</h2>
+        <button onclick="openModal('addPrescriptionModal')" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add New Prescription
+        </button>
+    </div>
+    
+    {% if prescriptions %}
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Medication</th>
+                    <th>Dosage</th>
+                    <th>Frequency</th>
+                    <th>Doctor</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for prescription in prescriptions %}
+                <tr>
+                    <td style="font-weight: 600;">{{ prescription.medication_name }}</td>
+                    <td>{{ prescription.dosage }}</td>
+                    <td>{{ prescription.frequency }}</td>
+                    <td>{{ prescription.doctor_name }}</td>
+                    <td>{{ prescription.start_date.strftime('%Y-%m-%d') }}</td>
+                    <td>
+                        {% if prescription.end_date %}
+                            {{ prescription.end_date.strftime('%Y-%m-%d') }}
+                        {% else %}
+                            Ongoing
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if prescription.end_date and prescription.end_date < date.today() %}
+                            <span style="color: #e53e3e;">Completed</span>
+                        {% else %}
+                            <span style="color: #38a169;">Active</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 3rem;">
+        <i class="fas fa-pills" style="font-size: 4rem; color: #cbd5e0; margin-bottom: 1rem;"></i>
+        <h3 style="color: #718096; margin-bottom: 1rem;">No Prescriptions Yet</h3>
+        <p style="color: #a0aec0;">Keep track of your medications by adding prescription details.</p>
+        <button onclick="openModal('addPrescriptionModal')" class="btn btn-primary" style="margin-top: 1rem;">
+            <i class="fas fa-plus"></i> Add Your First Prescription
+        </button>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Add Prescription Modal -->
+<div id="addPrescriptionModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-plus"></i> Add New Prescription</h3>
+            <span class="close" onclick="closeModal('addPrescriptionModal')">&times;</span>
+        </div>
+        
+        <form method="POST" action="{{ url_for('add_prescription') }}" id="prescriptionForm">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="medication_name"><i class="fas fa-pills"></i> Medication Name</label>
+                    <input type="text" class="form-control" id="medication_name" name="medication_name" required 
+                           placeholder="e.g., Aspirin, Metformin">
+                </div>
+                <div class="form-group">
+                    <label for="dosage"><i class="fas fa-weight"></i> Dosage</label>
+                    <input type="text" class="form-control" id="dosage" name="dosage" required 
+                           placeholder="e.g., 500mg, 2 tablets">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="frequency"><i class="fas fa-clock"></i> Frequency</label>
+                    <select class="form-control" id="frequency" name="frequency" required>
+                        <option value="">Select Frequency</option>
+                        <option value="Once daily">Once daily</option>
+                        <option value="Twice daily">Twice daily</option>
+                        <option value="Three times daily">Three times daily</option>
+                        <option value="Four times daily">Four times daily</option>
+                        <option value="As needed">As needed</option>
+                        <option value="Weekly">Weekly</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="doctor_name"><i class="fas fa-user-doctor"></i> Prescribing Doctor</label>
+                    <input type="text" class="form-control" id="doctor_name" name="doctor_name" required 
+                           placeholder="Dr. Smith">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="start_date"><i class="fas fa-calendar-plus"></i> Start Date</label>
+                    <input type="date" class="form-control" id="start_date" name="start_date" 
+                           value="{{ date.today() }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="end_date"><i class="fas fa-calendar-minus"></i> End Date (Optional)</label>
+                    <input type="date" class="form-control" id="end_date" name="end_date">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="notes"><i class="fas fa-sticky-note"></i> Notes (Optional)</label>
+                <textarea class="form-control" id="notes" name="notes" rows="3" 
+                          placeholder="Additional instructions or notes..."></textarea>
+            </div>
+            
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button type="submit" class="btn btn-success" style="flex: 1;">
+                    <i class="fas fa-save"></i> Save Prescription
+                </button>
+                <button type="button" class="btn btn-secondary" style="flex: 1;" 
+                        onclick="closeModal('addPrescriptionModal')">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "layout.html" %}
+
+{% block title %}Vaccinations - HealthVault{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2><i class="fas fa-syringe"></i> Vaccination Records</h2>
+        <button onclick="openModal('addVaccinationModal')" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add New Vaccination
+        </button>
+    </div>
+    
+    {% if vaccinations %}
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Vaccine</th>
+                    <th>Date Administered</th>
+                    <th>Healthcare Provider</th>
+                    <th>Lot Number</th>
+                    <th>Next Dose</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for vaccination in vaccinations %}
+                <tr>
+                    <td style="font-weight: 600;">{{ vaccination.vaccine_name }}</td>
+                    <td>{{ vaccination.date_administered.strftime('%Y-%m-%d') }}</td>
+                    <td>{{ vaccination.healthcare_provider }}</td>
+                    <td>{{ vaccination.lot_number or '-' }}</td>
+                    <td>
+                        {% if vaccination.next_dose_date %}
+                            {{ vaccination.next_dose_date.strftime('%Y-%m-%d') }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 3rem;">
+        <i class="fas fa-syringe" style="font-size: 4rem; color: #cbd5e0; margin-bottom: 1rem;"></i>
+        <h3 style="color: #718096; margin-bottom: 1rem;">No Vaccination Records Yet</h3>
+        <p style="color: #a0aec0;">Keep track of your immunization history and upcoming vaccines.</p>
+        <button onclick="openModal('addVaccinationModal')" class="btn btn-primary" style="margin-top: 1rem;">
+            <i class="fas fa-plus"></i> Add Your First Vaccination
+        </button>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Add Vaccination Modal -->
+<div id="addVaccinationModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-plus"></i> Add Vaccination Record</h3>
+            <span class="close" onclick="closeModal('addVaccinationModal')">&times;</span>
+        </div>
+        
+        <form method="POST" action="{{ url_for('add_vaccination') }}" id="vaccinationForm">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="vaccine_name"><i class="fas fa-syringe"></i> Vaccine Name</label>
+                    <input type="text" class="form-control" id="vaccine_name" name="vaccine_name" required 
+                           placeholder="e.g., COVID-19, Flu, Hepatitis B">
+                </div>
+                <div class="form-group">
+                    <label for="date_administered"><i class="fas fa-calendar"></i> Date Administered</label>
+                    <input type="date" class="form-control" id="date_administered" name="date_administered" 
+                           value="{{ date.today() }}" required>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="healthcare_provider"><i class="fas fa-hospital"></i> Healthcare Provider</label>
+                    <input type="text" class="form-control" id="healthcare_provider" name="healthcare_provider" required 
+                           placeholder="e.g., City Hospital, Dr. Johnson's Clinic">
+                </div>
+                <div class="form-group">
+                    <label for="lot_number"><i class="fas fa-barcode"></i> Lot Number (Optional)</label>
+                    <input type="text" class="form-control" id="lot_number" name="lot_number" 
+                           placeholder="Vaccine lot number">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="next_dose_date"><i class="fas fa-calendar-plus"></i> Next Dose Date (Optional)</label>
+                <input type="date" class="form-control" id="next_dose_date" name="next_dose_date">
+            </div>
+            
+            <div class="form-group">
+                <label for="notes"><i class="fas fa-sticky-note"></i> Notes (Optional)</label>
+                <textarea class="form-control" id="notes" name="notes" rows="3" 
+                          placeholder="Any side effects, reactions, or additional notes..."></textarea>
+            </div>
+            
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button type="submit" class="btn btn-success" style="flex: 1;">
+                    <i class="fas fa-save"></i> Save Vaccination
+                </button>
+                <button type="button" class="btn btn-secondary" style="flex: 1;" 
+                        onclick="closeModal('addVaccinationModal')">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

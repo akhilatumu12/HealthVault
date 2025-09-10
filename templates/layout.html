@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}HealthVault{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    {% if session.user_id %}
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <h1><i class="fas fa-heart-pulse"></i> HealthVault</h1>
+            </div>
+            <nav class="nav-links">
+                {% if session.role == 'user' %}
+                    <a href="{{ url_for('dashboard_user') }}"><i class="fas fa-home"></i> Dashboard</a>
+                    <a href="{{ url_for('records') }}"><i class="fas fa-file-medical"></i> Records</a>
+                    <a href="{{ url_for('prescriptions') }}"><i class="fas fa-pills"></i> Prescriptions</a>
+                    <a href="{{ url_for('visits') }}"><i class="fas fa-user-doctor"></i> Visits</a>
+                    <a href="{{ url_for('vaccinations') }}"><i class="fas fa-syringe"></i> Vaccinations</a>
+                    <a href="{{ url_for('export_pdf') }}"><i class="fas fa-download"></i> Export PDF</a>
+                {% else %}
+                    <a href="{{ url_for('dashboard_doctor') }}"><i class="fas fa-home"></i> Dashboard</a>
+                    <a href="{{ url_for('view_audit_logs') }}"><i class="fas fa-clipboard-list"></i> Audit Logs</a>
+                {% endif %}
+                <a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                <span style="color: #667eea; font-weight: 600;">
+                    <i class="fas fa-user"></i> {{ session.username }}
+                </span>
+            </nav>
+        </div>
+    </header>
+    {% endif %}
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'error' if category == 'error' else 'success' }}">
+                        <i class="fas fa-{{ 'exclamation-triangle' if category == 'error' else 'check-circle' }}"></i>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <script>
+        // Modal functionality
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'block';
+            if (modalId === 'addRecordModal' || modalId === 'addPrescriptionModal' || 
+                modalId === 'addVisitModal' || modalId === 'addVaccinationModal') {
+                // Set today's date as default for date fields
+                const today = new Date().toISOString().split('T')[0];
+                const dateFields = ['date_recorded', 'start_date', 'visit_date', 'date_administered'];
+                dateFields.forEach(fieldId => {
+                    const field = document.getElementById(fieldId);
+                    if (field) field.value = today;
+                });
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+
+        // Form validation
+        function validateForm(formId) {
+            const form = document.getElementById(formId);
+            const inputs = form.querySelectorAll('input[required], select[required], textarea[required]');
+            let isValid = true;
+
+            inputs.forEach(input => {
+                if (!input.value.trim()) {
+                    input.style.borderColor = '#f56565';
+                    isValid = false;
+                } else {
+                    input.style.borderColor = '#e2e8f0';
+                }
+            });
+
+            return isValid;
+        }
+
+        // Auto-hide alerts
+        setTimeout(function() {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                alert.style.opacity = '0';
+                setTimeout(() => alert.remove(), 300);
+            });
+        }, 5000);
+    </script>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,21 @@
+HealthVault - Password Reset Request
+
+Hello,
+
+We received a request to reset your HealthVault password. If you made this request, please visit the following link to reset your password:
+
+{{ reset_url }}
+
+Important Information:
+- This link will expire in 1 hour for your security
+- If you didn't request this reset, please ignore this email
+- Your current password remains unchanged until you complete the reset process
+
+If you're having trouble with the link, copy and paste it into your web browser.
+
+If you have any questions, please contact our support team.
+
+Best regards,
+HealthVault Team
+
+© 2025 HealthVault. All rights reserved.

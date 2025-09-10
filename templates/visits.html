@@ -1,0 +1,129 @@
+{% extends "layout.html" %}
+
+{% block title %}Doctor Visits - HealthVault{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2><i class="fas fa-user-doctor"></i> Doctor Visits</h2>
+        <button onclick="openModal('addVisitModal')" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add New Visit
+        </button>
+    </div>
+    
+    {% if visits %}
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Doctor</th>
+                    <th>Specialty</th>
+                    <th>Visit Date</th>
+                    <th>Reason</th>
+                    <th>Diagnosis</th>
+                    <th>Follow-up</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for visit in visits %}
+                <tr>
+                    <td style="font-weight: 600;">{{ visit.doctor_name }}</td>
+                    <td>{{ visit.specialty }}</td>
+                    <td>{{ visit.visit_date.strftime('%Y-%m-%d') }}</td>
+                    <td>{{ visit.reason[:50] }}{% if visit.reason|length > 50 %}...{% endif %}</td>
+                    <td>
+                        {% if visit.diagnosis %}
+                            {{ visit.diagnosis[:50] }}{% if visit.diagnosis|length > 50 %}...{% endif %}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if visit.follow_up_date %}
+                            {{ visit.follow_up_date.strftime('%Y-%m-%d') }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 3rem;">
+        <i class="fas fa-user-doctor" style="font-size: 4rem; color: #cbd5e0; margin-bottom: 1rem;"></i>
+        <h3 style="color: #718096; margin-bottom: 1rem;">No Doctor Visits Yet</h3>
+        <p style="color: #a0aec0;">Keep track of your medical appointments and consultations.</p>
+        <button onclick="openModal('addVisitModal')" class="btn btn-primary" style="margin-top: 1rem;">
+            <i class="fas fa-plus"></i> Add Your First Visit
+        </button>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Add Visit Modal -->
+<div id="addVisitModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-plus"></i> Add Doctor Visit</h3>
+            <span class="close" onclick="closeModal('addVisitModal')">&times;</span>
+        </div>
+        
+        <form method="POST" action="{{ url_for('add_visit') }}" id="visitForm">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="doctor_name"><i class="fas fa-user-doctor"></i> Doctor Name</label>
+                    <input type="text" class="form-control" id="doctor_name" name="doctor_name" required 
+                           placeholder="Dr. Smith">
+                </div>
+                <div class="form-group">
+                    <label for="specialty"><i class="fas fa-stethoscope"></i> Specialty</label>
+                    <input type="text" class="form-control" id="specialty" name="specialty" required 
+                           placeholder="e.g., Cardiology, General Practice">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="visit_date"><i class="fas fa-calendar"></i> Visit Date</label>
+                    <input type="date" class="form-control" id="visit_date" name="visit_date" 
+                           value="{{ date.today() }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="follow_up_date"><i class="fas fa-calendar-plus"></i> Follow-up Date (Optional)</label>
+                    <input type="date" class="form-control" id="follow_up_date" name="follow_up_date">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="reason"><i class="fas fa-comment-medical"></i> Reason for Visit</label>
+                <textarea class="form-control" id="reason" name="reason" rows="3" required 
+                          placeholder="Describe the reason for this visit..."></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="diagnosis"><i class="fas fa-diagnosis"></i> Diagnosis (Optional)</label>
+                <textarea class="form-control" id="diagnosis" name="diagnosis" rows="3" 
+                          placeholder="Doctor's diagnosis or findings..."></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="treatment"><i class="fas fa-prescription-bottle-medical"></i> Treatment (Optional)</label>
+                <textarea class="form-control" id="treatment" name="treatment" rows="3" 
+                          placeholder="Prescribed treatment or recommendations..."></textarea>
+            </div>
+            
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button type="submit" class="btn btn-success" style="flex: 1;">
+                    <i class="fas fa-save"></i> Save Visit
+                </button>
+                <button type="button" class="btn btn-secondary" style="flex: 1;" 
+                        onclick="closeModal('addVisitModal')">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

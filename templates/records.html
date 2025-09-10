@@ -1,0 +1,142 @@
+{% extends "layout.html" %}
+
+{% block title %}Health Records - HealthVault{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2><i class="fas fa-file-medical"></i> Health Records</h2>
+        <button onclick="openModal('addRecordModal')" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add New Record
+        </button>
+    </div>
+    
+    {% if records %}
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Type</th>
+                    <th>Title</th>
+                    <th>Description</th>
+                    <th>Date</th>
+                    <th>Severity</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td>
+                        <span style="background: #667eea; color: white; padding: 0.25rem 0.5rem; border-radius: 12px; font-size: 0.75rem; text-transform: uppercase;">
+                            {{ record.record_type }}
+                        </span>
+                    </td>
+                    <td style="font-weight: 600;">
+                        {% if record.get_title %}
+                            {{ record.get_title() }}
+                        {% else %}
+                            {{ record.title or 'No title' }}
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if record.get_description %}
+                            {% set desc = record.get_description() %}
+                        {% else %}
+                            {% set desc = record.description or '' %}
+                        {% endif %}
+                        {% if desc and desc != '' %}
+                            {{ desc[:100] }}{% if desc|length > 100 %}...{% endif %}
+                        {% else %}
+                            <em style="color: #a0aec0;">No description</em>
+                        {% endif %}
+                    </td>
+                    <td>{{ record.date_recorded.strftime('%Y-%m-%d') }}</td>
+                    <td>
+                        {% if record.severity %}
+                            <span style="color: {%- if record.severity == 'severe' -%}#e53e3e{%- elif record.severity == 'moderate' -%}#dd6b20{%- else -%}#38a169{%- endif -%};">
+                                {{ record.severity|title }}
+                            </span>
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 3rem;">
+        <i class="fas fa-file-medical" style="font-size: 4rem; color: #cbd5e0; margin-bottom: 1rem;"></i>
+        <h3 style="color: #718096; margin-bottom: 1rem;">No Health Records Yet</h3>
+        <p style="color: #a0aec0;">Start building your health history by adding your first record.</p>
+        <button onclick="openModal('addRecordModal')" class="btn btn-primary" style="margin-top: 1rem;">
+            <i class="fas fa-plus"></i> Add Your First Record
+        </button>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Add Record Modal -->
+<div id="addRecordModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-plus"></i> Add New Health Record</h3>
+            <span class="close" onclick="closeModal('addRecordModal')">&times;</span>
+        </div>
+        
+        <form method="POST" action="{{ url_for('add_record') }}" id="recordForm">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="record_type"><i class="fas fa-tag"></i> Record Type</label>
+                    <select class="form-control" id="record_type" name="record_type" required>
+                        <option value="">Select Type</option>
+                        <option value="allergy">Allergy</option>
+                        <option value="vital">Vital Signs</option>
+                        <option value="condition">Medical Condition</option>
+                        <option value="procedure">Medical Procedure</option>
+                        <option value="test">Test Result</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="severity"><i class="fas fa-exclamation-triangle"></i> Severity (Optional)</label>
+                    <select class="form-control" id="severity" name="severity">
+                        <option value="">Not Applicable</option>
+                        <option value="mild">Mild</option>
+                        <option value="moderate">Moderate</option>
+                        <option value="severe">Severe</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="title"><i class="fas fa-heading"></i> Title</label>
+                <input type="text" class="form-control" id="title" name="title" required 
+                       placeholder="e.g., Peanut Allergy, Blood Pressure Reading">
+            </div>
+            
+            <div class="form-group">
+                <label for="description"><i class="fas fa-align-left"></i> Description</label>
+                <textarea class="form-control" id="description" name="description" rows="4" 
+                          placeholder="Detailed description of the health record..."></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="date_recorded"><i class="fas fa-calendar"></i> Date Recorded</label>
+                <input type="date" class="form-control" id="date_recorded" name="date_recorded" required>
+            </div>
+            
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button type="submit" class="btn btn-success" style="flex: 1;">
+                    <i class="fas fa-save"></i> Save Record
+                </button>
+                <button type="button" class="btn btn-secondary" style="flex: 1;" 
+                        onclick="closeModal('addRecordModal')">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

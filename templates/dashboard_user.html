@@ -1,0 +1,126 @@
+{% extends "layout.html" %}
+
+{% block title %}Dashboard - HealthVault{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2><i class="fas fa-tachometer-alt"></i> Welcome, {{ user.full_name }}</h2>
+    </div>
+    
+    <div class="dashboard-grid">
+        <div class="stat-card">
+            <div class="stat-number">{{ user.health_records|length }}</div>
+            <div class="stat-label">Health Records</div>
+        </div>
+        <div class="stat-card" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+            <div class="stat-number">{{ user.prescriptions|length }}</div>
+            <div class="stat-label">Active Prescriptions</div>
+        </div>
+        <div class="stat-card" style="background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);">
+            <div class="stat-number">{{ user.doctor_visits|length }}</div>
+            <div class="stat-label">Doctor Visits</div>
+        </div>
+        <div class="stat-card" style="background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);">
+            <div class="stat-number">{{ user.vaccinations|length }}</div>
+            <div class="stat-label">Vaccinations</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-clock"></i> Recent Health Records</h3>
+    </div>
+    
+    {% if recent_records %}
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Type</th>
+                    <th>Title</th>
+                    <th>Date</th>
+                    <th>Severity</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in recent_records %}
+                <tr>
+                    <td>
+                        <span style="background: #667eea; color: white; padding: 0.25rem 0.5rem; border-radius: 12px; font-size: 0.75rem; text-transform: uppercase;">
+                            {{ record.record_type }}
+                        </span>
+                    </td>
+                    <td>{{ record.title }}</td>
+                    <td>{{ record.date_recorded.strftime('%Y-%m-%d') }}</td>
+                    <td>
+                        {% if record.severity %}
+                            <span style="color: {%- if record.severity == 'severe' -%}#e53e3e{%- elif record.severity == 'moderate' -%}#dd6b20{%- else -%}#38a169{%- endif -%};">
+                                {{ record.severity|title }}
+                            </span>
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="text-align: center; color: #718096; margin: 2rem 0;">
+        <i class="fas fa-info-circle"></i> No health records found. Start by adding your first record!
+    </p>
+    {% endif %}
+    
+    <div style="text-align: center; margin-top: 1.5rem;">
+        <a href="{{ url_for('records') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Manage Health Records
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-pills"></i> Current Prescriptions</h3>
+    </div>
+    
+    {% if recent_prescriptions %}
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Medication</th>
+                    <th>Dosage</th>
+                    <th>Frequency</th>
+                    <th>Doctor</th>
+                    <th>Start Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for prescription in recent_prescriptions %}
+                <tr>
+                    <td style="font-weight: 600;">{{ prescription.medication_name }}</td>
+                    <td>{{ prescription.dosage }}</td>
+                    <td>{{ prescription.frequency }}</td>
+                    <td>{{ prescription.doctor_name }}</td>
+                    <td>{{ prescription.start_date.strftime('%Y-%m-%d') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="text-align: center; color: #718096; margin: 2rem 0;">
+        <i class="fas fa-info-circle"></i> No prescriptions found.
+    </p>
+    {% endif %}
+    
+    <div style="text-align: center; margin-top: 1.5rem;">
+        <a href="{{ url_for('prescriptions') }}" class="btn btn-success">
+            <i class="fas fa-plus"></i> Manage Prescriptions
+        </a>
+    </div>
+</div>
+{% endblock %}
